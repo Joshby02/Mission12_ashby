@@ -17,3 +17,9 @@ export interface BooksResponse {
   currentPage: number;
   pageSize: number;
 }
+
+export interface CartItem {
+  book: Book;
+  quantity: number;
+}
+
