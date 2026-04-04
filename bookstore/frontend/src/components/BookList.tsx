@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react';
 import type { Book, BooksResponse } from '../types/Book';
 import { useCart } from '../context/CartContext';
-
-const API_BASE = 'http://localhost:5000/api';
+import { API_BASE } from '../config/api';
 
 interface BookListProps {
   returnPage?: number;
   returnCategory?: string;
-  onViewCart: () => void;
+  onBrowsingStateChange?: (page: number, category: string) => void;
+  onViewCart: (page: number, category: string) => void;
 }
 
-export default function BookList({ returnPage, returnCategory, onViewCart }: BookListProps) {
+export default function BookList({
+  returnPage,
+  returnCategory,
+  onBrowsingStateChange,
+  onViewCart,
+}: BookListProps) {
   const [books, setBooks] = useState<Book[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -59,6 +64,10 @@ export default function BookList({ returnPage, returnCategory, onViewCart }: Boo
     };
     fetchBooks();
   }, [currentPage, pageSize, sortDir, selectedCategory]);
+
+  useEffect(() => {
+    onBrowsingStateChange?.(currentPage, selectedCategory);
+  }, [currentPage, selectedCategory, onBrowsingStateChange]);
 
   const handleCategoryChange = (cat: string) => {
     setSelectedCategory(cat);
@@ -120,7 +129,10 @@ export default function BookList({ returnPage, returnCategory, onViewCart }: Boo
                 🛒 <strong>{totalItems}</strong> item{totalItems !== 1 ? 's' : ''} in cart —{' '}
                 <strong>${totalPrice.toFixed(2)}</strong> total
               </span>
-              <button className="btn btn-success btn-sm" onClick={onViewCart}>
+              <button
+                className="btn btn-success btn-sm"
+                onClick={() => onViewCart(currentPage, selectedCategory)}
+              >
                 View Cart →
               </button>
             </div>
