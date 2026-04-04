@@ -1,0 +1,37 @@
+# Optional: deploy the ASP.NET Core API to an Azure App Service (Web App).
+# 1. Create a Web App for .NET in Azure Portal; download Publish Profile.
+# 2. Add GitHub secret AZURE_WEBAPP_PUBLISH_PROFILE (contents of the .PublishSettings file).
+# 3. Set secret AZURE_WEBAPP_NAME to your app name (hostname without .azurewebsites.net).
+# 4. Upload Bookstore.sqlite or configure a production connection string in Azure.
+
+name: Azure Web App — API
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bookstore/backend/**'
+      - '.github/workflows/azure-backend-webapp.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish
+        run: dotnet publish bookstore/backend/backend.csproj -c Release -o ./publish
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: ./publish

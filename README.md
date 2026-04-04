@@ -60,3 +60,41 @@ npm run dev
 ```
 
 Make sure `Bookstore.sqlite` is in the `backend/` folder (same as Mission 11).
+
+---
+
+## Mission 13 — Admin CRUD, SPA routes on Azure, deployment
+
+### Admin (add / update / delete books)
+- Navbar **Admin** opens **`/adminbooks`** (React Router).
+- **GET** `api/books/all` — full list for the admin table.
+- **POST** `api/books` — create (JSON body matches the `Book` model; `bookId` ignored).
+- **PUT** `api/books/{id}` — update (body `bookId` must match the route id).
+- **DELETE** `api/books/{id}` — remove a row.
+
+### SPA routing on Azure (`routes.json`)
+React is a SPA: deep links like `/adminbooks` must still serve `index.html`. The assignment file is:
+
+- `bookstore/frontend/public/routes.json` — copied into `dist/` on build.
+
+`public/staticwebapp.config.json` adds Azure Static Web Apps **navigation fallback** to `/index.html` (recommended alongside `routes.json`).
+
+### Point the frontend at your API in Azure
+- Copy `bookstore/frontend/.env.example` to `.env.production` (or set variables in the Static Web App **Configuration** for the build).
+- Set **`VITE_API_BASE_URL`** to your deployed API root including `/api`, e.g. `https://your-api.azurewebsites.net/api` (no trailing slash).
+
+### CORS
+- Local: `bookstore/backend/appsettings.json` → `Cors:AllowedOrigins` includes `http://localhost:5173`.
+- Production: edit **`appsettings.Production.json`** (or set `Cors__AllowedOrigins__0` in Azure App Service **Configuration**) to your Static Web App URL, e.g. `https://your-app.azurestaticapps.net`.
+
+### Deploy to Azure (summary)
+1. **Frontend — Azure Static Web Apps**  
+   Create a Static Web App in the portal, connect this repo, or use GitHub Actions:  
+   `.github/workflows/azure-static-web-apps.yml`  
+   Add secret **`AZURE_STATIC_WEB_APPS_API_TOKEN`** from the portal.
+2. **Backend — Azure App Service**  
+   Publish the `bookstore/backend` project (Visual Studio, `dotnet publish`, or the optional workflow  
+   `.github/workflows/azure-backend-webapp.yml` with secrets **`AZURE_WEBAPP_NAME`** and **`AZURE_WEBAPP_PUBLISH_PROFILE`**).  
+   Upload **`Bookstore.sqlite`** to the site (e.g. Kudu **Debug console**) or switch to a managed database; the default SQLite file is not durable unless you use a persistent path.
+
+After deploy, open `https://<your-static-app>.azurestaticapps.net/adminbooks` to verify the admin page loads (fallback + React route).
